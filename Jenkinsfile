@@ -29,14 +29,14 @@ pipeline {
         }
         stage('Secrets Scan - Gitleaks') {
             steps {
-                sh 'gitleaks detect -s . -v'
+                sh 'docker run --rm -v "$PWD:/path" zricethezav/gitleaks:latest detect --source=/path -v'
             }
         }
         stage('Docker Build + Scan') {
             steps {
                 sh '''
                     docker build -t mon_app:latest .
-                    trivy image mon_app:latest
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image mon_app:latest
                 '''
             }
         }
